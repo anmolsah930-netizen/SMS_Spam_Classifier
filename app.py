@@ -1,0 +1,47 @@
+import streamlit as st
+import pickle
+
+# st.title('hello')
+tfidf = pickle.load(open('vectorizer.pkl' , 'rb'))
+model = pickle.load(open('model.pkl' , 'rb'))
+
+st.title('SMS Spam Classifier')
+
+input_sms = st.text_area('Enter the message')
+
+import string
+import nltk
+from nltk.corpus import stopwords
+from nltk.stem.porter import PorterStemmer
+ps = PorterStemmer()
+def transform_text(text):
+  text = text.lower()
+  text = nltk.word_tokenize(text)
+  y = []
+  for i in text:
+    if i.isalnum():
+      y.append(i)
+  text = y[:]
+  y.clear()
+  for i in text:
+    if i not in stopwords.words('english') and i not in string.punctuation:
+      y.append(i)
+
+  text = y[:]
+  y.clear()
+  for i in text:
+    y.append(ps.stem(i))
+  return " ".join(y)
+
+if st.button('Predict'):
+# Preprocess
+ transformed_text = transform_text(input_sms)
+# Vectorize
+ vcetor_input = tfidf.transform([transformed_text])
+#Predict
+ result = model.predict(vcetor_input)[0]
+#Display
+ if result == 0:
+    st.header('Not Spam')
+ else:
+    st.header('Spam')
